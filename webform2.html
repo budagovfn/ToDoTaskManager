@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Task Summary</title>
+  <style>
+    /* --- for mobile --- */
+    @media (max-width: 640px) {
+      body {
+        padding: 10px;
+      }
+
+      h1 {
+        font-size: 1.3em;
+        text-align: center;
+      }
+
+      table, thead, tbody, th, td, tr {
+        display: block;
+        width: 100%;
+      }
+
+      thead {
+        display: none; /* hide the headers of the table */
+      }
+
+      tr {
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        padding: 10px;
+      }
+
+      td {
+        border: none;
+        padding: 6px 8px;
+        text-align: center;
+        display: block;
+        justify-content: space-between;
+        font-size: 0.9em;
+      }
+
+      td::before {
+        content: attr(data-label);
+        display: block;
+        font-weight: bold;
+        color: #008080;
+        margin-bottom: 4px;
+        margin-right: 10px;
+      }
+
+      button {
+        width: 100%;
+        margin: 5px 0;
+        font-size: 14px;
+        padding: 8px;
+      }
+
+      .delete-all-btn {
+        width: 100%;
+        font-size: 14px;
+        padding: 10px;
+      }
+
+      footer {
+        font-size: 0.8em;
+        padding: 8px;
+      }
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    table {
+      width: 100%;
+      max-width: 1200px;
+      margin: auto;
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #008080;
+      color: #fff;
+    }
+    tr:nth-child(even) {
+      background: #f9f9f9;
+    }
+    h1 {
+      text-align: center;
+      color: #008080;
+    }
+
+    button {
+      display: block;
+      padding: 10px 15px;
+      margin: 20px auto;
+      border: none;
+      border-radius: 6px;
+      background-color: #008080;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .delete-all-btn {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background-color: #ff6600;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .delete-all-btn:hover {
+      background-color: #e65c00; /* little bit darker */
+    }
+
+    footer {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #008080;
+      color: white;
+      text-align: center;
+      border-radius: 4px;
+    }
+
+  </style>
+</head>
+<body>
+<h1>Task Summary</h1>
+<table>
+  <thead>
+  <tr>
+    <th>ID</th>
+    <th>Name</th>
+    <th>Deadline</th>
+    <th>Priority</th>
+    <th>Type</th>
+    <th>Category</th>
+    <th>Status</th>
+    <th>Place</th>
+    <th>Description</th>
+    <th>Actions</th>
+  </tr>
+  </thead>
+  <tbody id="taskTableBody">
+  <!-- all strings will be included dinamically -->
+  </tbody>
+</table>
+
+<button onclick="deleteAllCompletedTasks();" class="delete-all-btn">DELETE ALL COMPLETED</button>
+<button onclick="window.location.href='index.html'">enter new task</button>
+
+<script>
+  // JSON from the previous webpage, it is the same
+  let priorities = [
+    {priorityID:1, priority:"urgent, important"},
+    {priorityID:2, priority:"not urgent, important"},
+    {priorityID:3, priority:"urgent, somewhat important"},
+    {priorityID:4, priority:"not urgent, somewhat important"},
+    {priorityID:5, priority:"urgent, not important"},
+    {priorityID:6, priority:"not urgent, not important"}
+  ];
+  let statuses = [
+    {statusID:1, status:"not completed"},
+    {statusID:2, status:"completed"},
+    {statusID:3, status:"freezed"}
+  ];
+  let types = [
+    {typeID:1, type:"fixed"},
+    {typeID:2, type:"floating"},
+    {typeID:3, type:"all-day-work"}
+  ];
+  let categories = [
+    {categoryID:1, category:"work"},
+    {categoryID:2, category:"study"},
+    {categoryID:3, category:"home"},
+    {categoryID:4, category:"personal"},
+    {categoryID:5, category:"miscellanea"}
+  ];
+
+  // list for all tasks
+  let taskList = [];
+
+  function readAllTasks() {
+    let saved = localStorage.getItem("TASKS");
+    if (saved) {
+      taskList = JSON.parse(saved);
+      console.log("Tasks loaded:", taskList);
+    } else {
+      taskList = [];
+    }
+    return taskList;
+  }
+
+  // delete task by id
+  function deleteTask(id) {
+    // delete the task by id
+    let allTasks = readAllTasks();
+    let index = allTasks.findIndex(task => task.idTask === id);
+    if (index !== -1) {
+      allTasks.splice(index, 1);
+      localStorage.setItem("TASKS", JSON.stringify(allTasks));
+      renderTasks();
+      return 1; // succesfully deleted
+    }
+    return 0; // if failure
+  }
+
+  // function for completing the task
+  function completeTask(id) {
+    let tasks = readAllTasks();
+    let task = tasks.find(t => t.idTask === id);
+    if (task) {
+      task.statusID = 2; // swiths the status, 2 for completed
+      localStorage.setItem("TASKS", JSON.stringify(tasks));
+    }
+    renderTasks();
+  }
+
+  // and one more for freezed...
+  function freezeTask(id) {
+    let tasks = readAllTasks();
+    let task = tasks.find(t => t.idTask === id);
+    if (task) {
+      task.statusID = 3; // swiths the status, 3 for freezed
+      localStorage.setItem("TASKS", JSON.stringify(tasks));
+    }
+    renderTasks();
+  }
+
+  // delete all completed tasks (from previous page)
+  function deleteAllCompletedTasks() {
+    // if user wishes to delete only completed tasks so that the rest are still present
+    let tasks = readAllTasks();
+
+    // filtering the tasks so that only not completed are rest
+    let remainingTasks = tasks.filter(task => task.statusID !== 2);
+
+    localStorage.setItem("TASKS", JSON.stringify(remainingTasks));
+
+    console.log("All completed tasks dropped.");
+    renderTasks(); // to refresh the page
+    location.reload();
+    return remainingTasks;
+  }
+
+  // function for generating the rows of the table
+  function renderTasks() {
+    let tbody = document.getElementById("taskTableBody");
+    tbody.innerHTML = "";
+
+    taskList.forEach(task => {
+      // finding values by id
+      let priorityObj = priorities.find(p => p.priorityID == task.priority);
+      let typeObj = types.find(t => t.typeID == task.type);
+      let categoryObj = categories.find(c => c.categoryID == task.category);
+      let statusObj = statuses.find(s => s.statusID == task.statusID);
+
+      let rowHTML = `
+          <tr>
+            <td>${task.idTask}</td>
+            <td>${task.name}</td>
+            <td>${task.deadline || "—"}</td>
+            <td>${priorityObj ? priorityObj.priority : "—"}</td>
+            <td>${typeObj ? typeObj.type : "—"}</td>
+            <td>${categoryObj ? categoryObj.category : "—"}</td>
+            <td>${statusObj ? statusObj.status : "—"}</td>
+            <td>${task.place || "—"}</td>
+            <td>${task.description || "—"}</td>
+            <td>
+                <button onclick="deleteTask(${task.idTask}); renderTasks();">Delete</button>
+                <button onclick="completeTask(${task.idTask});">Complete</button>
+                <button onclick="freezeTask(${task.idTask});">Freeze</button>
+    </td>
+          </tr>
+        `; // using template literals as was in lecture
+      tbody.insertAdjacentHTML("beforeend", rowHTML);
+    });
+  }
+
+  // wait for document to completely load
+  document.onreadystatechange = function() {
+    if (document.readyState === "complete") {
+      readAllTasks();
+      renderTasks();
+    }
+  };
+</script>
+<footer id="pageFooter">Farhad Nizami Budagov, 2025</footer>
+</body>
+</html>

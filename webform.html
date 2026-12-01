@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Task Manager</title>
+
+<style>
+  @media (max-width: 640px) {
+    body {
+      padding: 10px;
+    }
+
+    main {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    h1 {
+      font-size: 1.4em;
+      text-align: center;
+    }
+
+    p {
+      font-size: 1.2em;
+      text-align: center;
+    }
+
+    label {
+      font-size: 0.9em;
+    }
+
+    textarea, input[type="date"], select {
+      font-size: 0.9em;
+      padding: 6px 8px;
+    }
+
+    button {
+      font-size: 14px;
+      padding: 8px 12px;
+      width: 100%;
+    }
+
+    footer {
+      font-size: 0.8em;
+      padding: 8px;
+    }
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #f5f5f5;
+    /*>background-image: url('./stars.jpeg')*/
+
+  }
+
+
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    border: 2px solid #008080;
+    border-radius: 8px;
+    background-color: #fff;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    gap: 15px;
+  }
+
+
+  form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 15px;
+  }
+
+  p {
+    font-family: cursive;
+    font-size: 1.5em;
+  }
+
+
+  label {
+    font-weight: bold;
+    color: #008080;
+  }
+
+  select {font-family: Arial; font-size: 1em;}
+  label {font-family: Arial; font-size: 1em;}
+  select {
+    box-sizing: border-box;
+    align-items: center;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #f9f9f9;
+    font-size: 14px;
+    color: #008080;
+    cursor: pointer;
+  }
+
+  textarea, input[type="date"], select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 2px solid #008080;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+    resize: none;
+    background-color: #f9f9f9;
+  }
+
+
+  button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    background-color: #008080;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  button:hover {
+    background-color: #006666;
+  }
+
+
+  footer {
+    margin-top: 20px;
+    padding: 10px;
+    background-color: #008080;
+    color: white;
+    text-align: center;
+    border-radius: 4px;
+  }
+
+
+</style>
+</head>
+
+<body>
+
+<script>
+  const priorities = [{"priorityID":1,"priority":"urgent, important"},{"priorityID":2,"priority":"not urgent, important"},{"priorityID":3,"priority":"urgent, somewhat important"},{"priorityID":4,"priority":"not urgent, somewhat important"},{"priorityID":5,"priority":"urgent, not important"},{"priorityID":6,"priority":"not urgent, not important"}];
+  const statuses = [{"statusID":1,"status":"not completed"},{"statusID":2,"status":"completed"},{"statusID":3,"status":"freezed"}];
+  const types = [{"typeID":1,"type":"fixed"},{"typeID":2,"type":"floating"},{"typeID":3,"type":"all-day-work"}];
+  const categories = [{"categoryID":1,"category":"work"},{"categoryID":2,"category":"study"},{"categoryID":3,"category":"home"},{"categoryID":4,"category":"personal"},{"categoryID":5,"category":"miscellanea"}];
+</script>
+<h1>Task assignment</h1>
+<main>
+<form>
+<p>Please, enter the new task</p>
+  <label class="champ1">Enter the task text</label><br>
+  <textarea class="nameInput" name="comment" placeholder="Type the name of the task"></textarea><br><br>
+
+  <label class="champ1">Select the Deadline Date</label>
+  <input type="date" name="webisteDate"><br>
+
+  <label>Select the Priority</label>
+  <select id="priority" name="priority" required>
+    <option value="">[priority]</option>
+  </select>
+
+<script>
+  priorities.forEach(function(item, index) {
+  let optionHTML = `<option value="${item.priorityID}">${item.priority}</option>`;
+  document.getElementById("priority").insertAdjacentHTML("beforeend", optionHTML);
+  });
+  </script>
+  <!-- Here comments are left from first steps, the static form. I've decided to keep them here just in case-->
+    <!--
+    <option value="1">Urgent, Important</option>
+    <option value="2">Not urgent, Important</option>
+    <option value="3">Urgent, somewhat Important</option>
+    <option value="4">Not Urgent, somewhat Important</option>
+    <option value="5">Urgent, not Important</option>
+    <option value="6">not Urgent, not Important</option>
+  </select><br> -->
+
+  <label>Select the type of the task</label>
+  <select id="type" name="type" required>
+    <option value="">[type]</option>
+    <!--<option value="1">fixed</option>
+    <option value="2">floating</option>
+    <option value="3">all-day-work</option> -->
+    <script>
+      types.forEach(function(item, index) {
+        let optionHTML = `<option value="${item.typeID}">${item.type}</option>`;
+        document.getElementById("type").insertAdjacentHTML("beforeend", optionHTML);});
+    </script>
+  </select><br>
+
+  <label>Select the category of the task (optional)</label>
+  <select id="category" name="category" required>
+    <option value="">[category]</option>
+    <!--
+    <option value="1">work</option>
+    <option value="2">study</option>
+    <option value="3">home</option>
+    <option value="4">personal</option>
+    <option value="5">miscellanea</option>
+    -->
+    <script>
+      categories.forEach(function(item, index) {
+        let optionHTML = `<option value="${item.categoryID}">${item.category}</option>`;
+        document.getElementById("category").insertAdjacentHTML("beforeend", optionHTML);});
+    </script>
+  </select><br>
+
+  <label>Select the status (not completed by default)</label>
+  <select id="status" name="status" required>
+    <option value="">[status]</option>
+    <!--
+    <option value="1">not completed</option>
+    <option value="2">completed</option>
+    <option value="3">freezed</option>
+    -->
+
+    <script>
+      statuses.forEach(function(item, index) {
+        let optionHTML = `<option value="${item.statusID}">${item.status}</option>`;
+        document.getElementById("status").insertAdjacentHTML("beforeend", optionHTML);});
+    </script>
+  </select><br>
+
+<!-- PLACE -->
+<label class="champ1">Enter the place of actoin (optional)</label>
+<textarea class="placeInput" name="comment" placeholder="type the place"></textarea><br><br>
+
+ <!-- DESCRIPTION -->
+<label class="champ1">Enter the task description</label><br>
+<textarea class="descriptionInput" name="comment" placeholder="Type the description of the task"></textarea><br><br>
+<button type="button" onclick="saveTask(); refreshPage();">SUBMIT</button>
+<button type="button" onclick="window.location.href='webform2.html'">VIEW ALL TASKS</button>
+     <!-- as far as I remember we didn't learn it, but it is the fastest way to represent link  -->
+</form>
+</main>
+<script>
+  function saveTask() {
+    // take all the values that user inputed to the form
+    var taskName = document.querySelector(".nameInput").value;
+    var deadline = document.querySelector("input[type='date']").value;
+    var priority = document.getElementById("priority").value;
+    var type = document.getElementById("type").value;
+    var category = document.getElementById("category").value;
+    var status = document.getElementById("status").value;
+    var place = document.querySelector(".placeInput").value;
+    var description = document.querySelector(".descriptionInput").value;
+
+
+    // we will retrieve all tasks from local storage, add new task and then upload the updated array to the local storage
+    var savedData = localStorage.getItem("TASKS"); // the file will be named TASKS
+    var allTasks = [];
+    //if (savedData) { // if is not empty
+    var id = 1; // if it is first task
+    try {
+      console.log(savedData); // check
+      allTasks = JSON.parse(savedData);
+      id = allTasks[allTasks.length - 1].idTask + 1 // we need to keep IDs so that each task will be unique
+    } catch (exception) {
+      console.log(exception);
+    }
+
+    //}
+    //else {
+      //var id = 1; // if it is first task
+    //}
+    console.log(allTasks);
+
+    const task = {
+      idTask: id,
+      name: taskName,
+      deadline: deadline,
+      priority: priority,
+      type: type,
+      category: category,
+      statusID: status,
+      place: place,
+      description: description
+    }; // here we creating the task and giving correspondingn values
+
+    allTasks.push(task); // add the new tasks to already created tasks in the list
+
+    // converting the list to json stirng and pass to local storage
+    let jsonstring = JSON.stringify(allTasks);
+    localStorage.setItem("TASKS", jsonstring)
+    console.log('Task uploaded!');
+    console.log('[Description] :', task);
+
+
+  }
+
+  function refreshPage() { // if button pressed, then reset all fields
+    document.querySelector("form").reset();
+
+  }
+
+  function deleteTask(id) {
+    // delete the task by id
+    let allTasks = readAllTasks();
+    let index = allTasks.findIndex(task => task.idTask === id);
+    if (index !== -1) {
+      allTasks.splice(index, 1);
+      localStorage.setItem("TASKS", JSON.stringify(allTasks));
+      return 1; // succesfully deleted
+    }
+    return 0; // if failure
+  }
+
+  function readAllTasks() {
+    var savedData = localStorage.getItem("TASKS");
+    var allTasks = [];
+    if (savedData) { // if is not empty
+      allTasks = JSON.parse(savedData);
+    }
+    else {
+    }
+
+    return allTasks;
+  }
+
+  function deleteAllTasks() {
+    localStorage.removeItem("TASKS");
+    console.log("All tasks deleted!");
+  }
+
+    function deleteAllCompletedTasks() {
+      // if user wishes to delete only completed tasks so that the rest are still present
+      let tasks = readAllTasks();
+
+      // filtering the tasks so that only not completed are rest
+      let remainingTasks = tasks.filter(task => task.statusID !== "completed");
+
+      localStorage.setItem("TASKS", JSON.stringify(remainingTasks));
+
+      console.log("All completed tasks dropped.");
+      return remainingTasks;
+  }
+
+
+</script>
+
+
+<footer id="pageFooter">Farhad Nizami Budagov, 2025</footer>
+<script>
+  // secret easter egg found
+  const footer = document.getElementById("pageFooter");
+
+  footer.onclick = function () {
+    document.body.style.backgroundImage = "url('./farhad.jpeg')";
+    document.body.style.backgroundSize = "cover";
+    document.body.style.backgroundRepeat = "no-repeat";
+    document.body.style.backgroundPosition = "center";
+
+    const mainBlock = document.querySelector("main");
+    mainBlock.style.backgroundColor = "transparent";
+    console.log('secret found!');
+  }
+</script>
+</body>
+</html>
