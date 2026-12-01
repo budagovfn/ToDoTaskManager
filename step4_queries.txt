@@ -1,0 +1,33 @@
+Query 1:
+SELECT t.task_description, t.Deadline, u.fName, u.lName
+FROM task t
+JOIN users u ON t.idUser = u.idUser;
+
+explanation: We select the task description and deadline from task, plus the first and last name from users ,the FROM task t part means we're using t as a shortcut alias for the task table. JOIN users u connects the users table (aliased as u) to task, and ON t.idUser = u.idUser is the condition it matches rows where the user ID is the same in both tables
+
+syntax: SELECT grabs the columns you want to display. Since we have two tables we give them short aliases, t for task and u for users, so we can write t.task_description instead of task.task_description every time. FROM is where you pick your main table. JOIN brings in the second table and ON tells SQL how to connect them, basically saying "match rows where the user ID is the same in both tables"
+
+
+
+Query 2:
+SELECT s.status, COUNT(t.idTask) AS total
+FROM status s
+JOIN task t ON s.idStatus = t.idStatus
+GROUP BY s.status;
+
+explanation: We grab the status name and count how many tasks belong to each one. COUNT(t.idTask) counts the task IDs per group, and AS total just gives that count column a readable name, GROUP BY s.status is what actually groups the results without it, COUNT would just give you one big total instead of per status
+
+syntax: Same SELECT and JOIN logic as before, the new thing here is COUNT which just counts how many rows exist in a group, we point it at idTask so it counts tasks, as total just renames that counted column so it shows up nicely in the result, GROUP BY is the key part, it splits all the rows into groups by status name and then COUNT runs separately on each group, so you get a number per status instead of one big total
+
+
+Query 3:
+SELECT t.task_description, t.Deadline
+FROM task t
+JOIN priority p ON t.idPriority = p.idPriority
+JOIN status s ON t.idStatus = s.idStatus
+WHERE p.isUrgent = 1 AND s.status != 'Done';
+
+
+explanation: We join task with both priority and status tables so we can filter by their values, The WHERE clause does the filtering p.isUrgent = 1 keeps only urgent tasks, and s.status != 'Done' excludes finished ones ,the AND means both conditions must be true at the same time for a row to show up
+
+syntax: here we have two JOINs back to back, one for priority and one for status, because we need columns from both of those tables to filter properly, WHERE is what does the filtering, it runs after all the joins and only keeps rows that match your conditions, the first condition checks that isUrgent equals 1 meaning true, and the second checks that status is not equal to Done, AND between them means both have to be true at the same time otherwise the row gets excluded
