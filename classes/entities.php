@@ -1,7 +1,5 @@
 <?php
-// Business entities. Properties are private, read through getters.
 
-// Common part of all lookup tables: an id and a label
 abstract class Lookup
 {
     private int $id;
@@ -23,7 +21,6 @@ class Tag extends Lookup {}
 
 class Status extends Lookup
 {
-    // ids from sql/seed.sql
     const NOT_COMPLETED = 1;
     const COMPLETED = 2;
     const FREEZED = 3;
@@ -33,7 +30,7 @@ class Status extends Lookup
 class Priority extends Lookup
 {
     private bool $isUrgent;
-    private int $importance; // 0 = not, 1 = somewhat, 2 = important
+    private int $importance;
 
     public function __construct(int $id, string $label, bool $isUrgent, int $importance)
     {
@@ -54,18 +51,19 @@ class Task
     private Status $status;
     private Type $type;
     private ?Category $category;
-    private ?string $deadline;    // Y-m-d
+    private ?string $deadline;
     private ?string $place;
     private ?string $description;
-    private array $tags;          // Tag objects
-    private string $createdAt;    // Y-m-d
-    private ?string $completedAt; // Y-m-d
+    private array $tags;
+    private string $createdAt;
+    private ?string $completedAt;
     private bool $archived;
+    private string $updatedAt;
 
     public function __construct(int $id, string $name, Priority $priority, Status $status, Type $type,
         ?Category $category = null, ?string $deadline = null, ?string $place = null,
         ?string $description = null, array $tags = [], string $createdAt = '',
-        ?string $completedAt = null, bool $archived = false)
+        ?string $completedAt = null, bool $archived = false, string $updatedAt = '')
     {
         $this->id = $id;
         $this->name = $name;
@@ -80,6 +78,7 @@ class Task
         $this->createdAt = $createdAt;
         $this->completedAt = $completedAt;
         $this->archived = $archived;
+        $this->updatedAt = $updatedAt;
     }
 
     public function getId(): int { return $this->id; }
@@ -94,6 +93,7 @@ class Task
     public function getTags(): array { return $this->tags; }
     public function getCreatedAt(): string { return $this->createdAt; }
     public function getCompletedAt(): ?string { return $this->completedAt; }
+    public function getUpdatedAt(): string { return $this->updatedAt; }
     public function isArchived(): bool { return $this->archived; }
 
     public function hasTag(int $idTag): bool
@@ -109,13 +109,11 @@ class Task
         return $this->status->getId() === Status::COMPLETED;
     }
 
-    // Still to be done: neither completed nor freezed
     public function isOpen(): bool
     {
         return in_array($this->status->getId(), [Status::NOT_COMPLETED, Status::IN_PROGRESS], true);
     }
 
-    // Only open tasks can be late
     public function isOverdue(): bool
     {
         return $this->isOpen()

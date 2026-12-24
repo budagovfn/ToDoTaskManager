@@ -1,8 +1,6 @@
 <?php
 require 'includes/init.php';
 
-// The original form of webform.html, now sent to PHP.
-// One form for creating (id 0) and editing, as in LC4
 $idTask = idFromCode($_GET['code'] ?? null);
 $task = $idTask ? getTask($idTask) : null;
 if ($idTask === null || ($idTask > 0 && !$task)) {
@@ -11,7 +9,6 @@ if ($idTask === null || ($idTask > 0 && !$task)) {
     exit();
 }
 
-// What the fields show: the task, or the rejected input if taskAction.php found errors
 $values = [
     'name' => $task?->getName(),
     'deadline' => $task?->getDeadline(),
@@ -91,7 +88,6 @@ unset($_SESSION['rejected']);
     flex-direction: column;
     align-items: center;
     background-color: #f5f5f5;
-    /*>background-image: url('./stars.jpeg')*/
 
   }
 
@@ -221,25 +217,20 @@ unset($_SESSION['rejected']);
 
       </select><br>
 
-<!-- PLACE -->
 <label class="champ1" for="place">Enter the place of actoin (optional)</label>
 <textarea class="placeInput" id="place" name="place" maxlength="50" placeholder="type the place"><?= e($values['place']) ?></textarea><br><br>
 
- <!-- DESCRIPTION -->
 <label class="champ1" for="description">Enter the task description</label><br>
 <textarea class="descriptionInput" id="description" name="description" placeholder="Type the description of the task"><?= e($values['description']) ?></textarea><br><br>
-<!-- TAGS -->
 <label class="champ1" for="tags">Enter the tags, separated by commas (optional)</label>
 <textarea class="tagsInput" id="tags" name="tags" placeholder="quick, online"><?= e($values['tags']) ?></textarea><br><br>
 <button>SUBMIT</button>
 <button type="button" onclick="window.location.href='tasks.php'">VIEW ALL TASKS</button>
-     <!-- as far as I remember we didn't learn it, but it is the fastest way to represent link  -->
 </form>
 </main>
 
 <footer id="pageFooter">Farhad Nizami Budagov, 2025</footer>
 <script>
-  // secret easter egg found
   const footer = document.getElementById("pageFooter");
 
   footer.onclick = function () {

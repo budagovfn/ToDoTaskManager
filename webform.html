@@ -59,7 +59,6 @@
     flex-direction: column;
     align-items: center;
     background-color: #f5f5f5;
-    /*>background-image: url('./stars.jpeg')*/
 
   }
 
@@ -182,22 +181,10 @@
   document.getElementById("priority").insertAdjacentHTML("beforeend", optionHTML);
   });
   </script>
-  <!-- Here comments are left from first steps, the static form. I've decided to keep them here just in case-->
-    <!--
-    <option value="1">Urgent, Important</option>
-    <option value="2">Not urgent, Important</option>
-    <option value="3">Urgent, somewhat Important</option>
-    <option value="4">Not Urgent, somewhat Important</option>
-    <option value="5">Urgent, not Important</option>
-    <option value="6">not Urgent, not Important</option>
-  </select><br> -->
 
   <label>Select the type of the task</label>
   <select id="type" name="type" required>
     <option value="">[type]</option>
-    <!--<option value="1">fixed</option>
-    <option value="2">floating</option>
-    <option value="3">all-day-work</option> -->
     <script>
       types.forEach(function(item, index) {
         let optionHTML = `<option value="${item.typeID}">${item.type}</option>`;
@@ -208,13 +195,6 @@
   <label>Select the category of the task (optional)</label>
   <select id="category" name="category" required>
     <option value="">[category]</option>
-    <!--
-    <option value="1">work</option>
-    <option value="2">study</option>
-    <option value="3">home</option>
-    <option value="4">personal</option>
-    <option value="5">miscellanea</option>
-    -->
     <script>
       categories.forEach(function(item, index) {
         let optionHTML = `<option value="${item.categoryID}">${item.category}</option>`;
@@ -225,11 +205,6 @@
   <label>Select the status (not completed by default)</label>
   <select id="status" name="status" required>
     <option value="">[status]</option>
-    <!--
-    <option value="1">not completed</option>
-    <option value="2">completed</option>
-    <option value="3">freezed</option>
-    -->
 
     <script>
       statuses.forEach(function(item, index) {
@@ -238,21 +213,17 @@
     </script>
   </select><br>
 
-<!-- PLACE -->
 <label class="champ1">Enter the place of actoin (optional)</label>
 <textarea class="placeInput" name="comment" placeholder="type the place"></textarea><br><br>
 
- <!-- DESCRIPTION -->
 <label class="champ1">Enter the task description</label><br>
 <textarea class="descriptionInput" name="comment" placeholder="Type the description of the task"></textarea><br><br>
 <button type="button" onclick="saveTask(); refreshPage();">SUBMIT</button>
 <button type="button" onclick="window.location.href='webform2.html'">VIEW ALL TASKS</button>
-     <!-- as far as I remember we didn't learn it, but it is the fastest way to represent link  -->
 </form>
 </main>
 <script>
   function saveTask() {
-    // take all the values that user inputed to the form
     var taskName = document.querySelector(".nameInput").value;
     var deadline = document.querySelector("input[type='date']").value;
     var priority = document.getElementById("priority").value;
@@ -263,23 +234,17 @@
     var description = document.querySelector(".descriptionInput").value;
 
 
-    // we will retrieve all tasks from local storage, add new task and then upload the updated array to the local storage
-    var savedData = localStorage.getItem("TASKS"); // the file will be named TASKS
+    var savedData = localStorage.getItem("TASKS");
     var allTasks = [];
-    //if (savedData) { // if is not empty
-    var id = 1; // if it is first task
+    var id = 1;
     try {
-      console.log(savedData); // check
+      console.log(savedData);
       allTasks = JSON.parse(savedData);
-      id = allTasks[allTasks.length - 1].idTask + 1 // we need to keep IDs so that each task will be unique
+      id = allTasks[allTasks.length - 1].idTask + 1
     } catch (exception) {
       console.log(exception);
     }
 
-    //}
-    //else {
-      //var id = 1; // if it is first task
-    //}
     console.log(allTasks);
 
     const task = {
@@ -292,11 +257,10 @@
       statusID: status,
       place: place,
       description: description
-    }; // here we creating the task and giving correspondingn values
+    };
 
-    allTasks.push(task); // add the new tasks to already created tasks in the list
+    allTasks.push(task);
 
-    // converting the list to json stirng and pass to local storage
     let jsonstring = JSON.stringify(allTasks);
     localStorage.setItem("TASKS", jsonstring)
     console.log('Task uploaded!');
@@ -305,27 +269,26 @@
 
   }
 
-  function refreshPage() { // if button pressed, then reset all fields
+  function refreshPage() {
     document.querySelector("form").reset();
 
   }
 
   function deleteTask(id) {
-    // delete the task by id
     let allTasks = readAllTasks();
     let index = allTasks.findIndex(task => task.idTask === id);
     if (index !== -1) {
       allTasks.splice(index, 1);
       localStorage.setItem("TASKS", JSON.stringify(allTasks));
-      return 1; // succesfully deleted
+      return 1;
     }
-    return 0; // if failure
+    return 0;
   }
 
   function readAllTasks() {
     var savedData = localStorage.getItem("TASKS");
     var allTasks = [];
-    if (savedData) { // if is not empty
+    if (savedData) {
       allTasks = JSON.parse(savedData);
     }
     else {
@@ -340,10 +303,8 @@
   }
 
     function deleteAllCompletedTasks() {
-      // if user wishes to delete only completed tasks so that the rest are still present
       let tasks = readAllTasks();
 
-      // filtering the tasks so that only not completed are rest
       let remainingTasks = tasks.filter(task => task.statusID !== "completed");
 
       localStorage.setItem("TASKS", JSON.stringify(remainingTasks));
@@ -358,7 +319,6 @@
 
 <footer id="pageFooter">Farhad Nizami Budagov, 2025</footer>
 <script>
-  // secret easter egg found
   const footer = document.getElementById("pageFooter");
 
   footer.onclick = function () {

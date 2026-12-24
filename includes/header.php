@@ -1,5 +1,4 @@
 <?php
-// Expects $pageTitle and $page (current file name)
 $nav = ['index.php' => 'Dashboard', 'tasks.php' => 'Tasks', 'statistics.php' => 'Statistics'];
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);

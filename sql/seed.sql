@@ -1,5 +1,3 @@
--- Lookup values (from the front-end form) + demo tasks (from mongoDBdatabase.js)
---   mysql -u farhad -p taskmanager < sql/seed.sql
 SET NAMES utf8mb4;
 
 INSERT INTO priority (idPriority, label, isUrgent, importance) VALUES

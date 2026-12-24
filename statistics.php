@@ -4,7 +4,7 @@ $pageTitle = 'Statistics';
 $page = 'statistics.php';
 
 $filters = readFilters();
-$filters['archived'] = true; // archived tasks still count in reports
+$filters['archived'] = true;
 $perStatus = countBy('status', $filters);
 $total = array_sum($perStatus);
 $done = $perStatus[getStatuses()[Status::COMPLETED]->getLabel()];
@@ -14,7 +14,6 @@ $charts = [
     'category' => ['Tasks by category', countBy('category', $filters)],
 ];
 $months = monthlyCounts($filters);
-// Data for Chart.js, prepared by PHP
 $json = json_encode([
     'bars' => array_map(fn($c) => ['labels' => array_keys($c[1]), 'values' => array_values($c[1])], $charts),
     'months' => $months,

@@ -1,7 +1,11 @@
 <?php
 require 'includes/init.php';
 $pageTitle = 'Dashboard';
-$page = $back = 'index.php';
+$page = 'index.php';
+[$sort, $dir] = readSort();
+$query = [];
+$anchor = '#all-tasks';
+$back = 'index.php?' . http_build_query(['sort' => $sort, 'dir' => $dir]);
 
 $statuses = getStatuses();
 $filters = ['q' => '', 'from' => '', 'to' => '', 'status' => 0, 'priority' => 0, 'category' => 0, 'tag' => 0, 'archived' => false];
@@ -53,4 +57,12 @@ require 'includes/header.php';
   </section>
 <?php endforeach; ?>
 </div>
+
+<h2 id="all-tasks" style="margin-top: 24px">All tasks (<?= $total ?>)</h2>
+<?php if (!$total): ?>
+<p class="empty">There are no tasks yet.</p>
+<?php else: ?>
+<?php $tasks = getTasks($filters, $sort, $dir); ?>
+<?php require 'includes/taskTable.php'; ?>
+<?php endif; ?>
 <?php require 'includes/footer.php'; ?>

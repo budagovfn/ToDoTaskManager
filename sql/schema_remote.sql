@@ -1,16 +1,3 @@
--- =====================================================================
--- ToDoTaskManager — database schema (MySQL / MariaDB)
--- Based on the UFAZ-DB-004 model (task + priority/status/type/category,
--- tags via a junction table). Lookup values come from the front-end form.
--- Single-user app (no authentication) -> no users table.
---
---   mysql -u farhad -p < sql/schema.sql
--- =====================================================================
-
-
--- ---------- lookup tables ----------
-
--- Eisenhower-style priority: urgent (yes/no) x importance (0 = not, 1 = somewhat, 2 = important)
 CREATE TABLE priority (
   idPriority  INT          NOT NULL AUTO_INCREMENT,
   label       VARCHAR(40)  NOT NULL,
@@ -48,8 +35,6 @@ CREATE TABLE tag (
   UNIQUE (tag)
 ) ENGINE=InnoDB;
 
--- ---------- main entity ----------
-
 CREATE TABLE task (
   idTask           INT           NOT NULL AUTO_INCREMENT,
   task_name        VARCHAR(150)  NOT NULL,
@@ -58,20 +43,18 @@ CREATE TABLE task (
   deadline         DATE          NULL,
   created_at       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  completed_at     DATETIME      NULL,          -- set when the status becomes 'completed'
+  completed_at     DATETIME      NULL,
   archived         TINYINT(1)    NOT NULL DEFAULT 0,
   idPriority       INT           NOT NULL,
   idStatus         INT           NOT NULL,
   idType           INT           NOT NULL,
-  idCategory       INT           NULL,          -- optional in the form
+  idCategory       INT           NULL,
   PRIMARY KEY (idTask),
   FOREIGN KEY (idPriority) REFERENCES priority(idPriority),
   FOREIGN KEY (idStatus)   REFERENCES status(idStatus),
   FOREIGN KEY (idType)     REFERENCES type(idType),
   FOREIGN KEY (idCategory) REFERENCES category(idCategory) ON DELETE SET NULL
 ) ENGINE=InnoDB;
-
--- ---------- many-to-many: task <-> tag ----------
 
 CREATE TABLE task_tag (
   idTask  INT NOT NULL,

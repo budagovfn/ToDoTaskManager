@@ -1,4 +1,3 @@
-<?php /* Status selector of one task. Expects $task, $statuses and $back (page to return to). */ ?>
 <form class="status-form" action="taskAction.php" method="post">
   <input type="hidden" name="code" value="<?= codeFor($task->getId()) ?>">
   <input type="hidden" name="action" value="status">

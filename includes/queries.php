@@ -1,17 +1,13 @@
 <?php
-// All SQL queries of the application. Values always go through prepared statements.
 
-// Prepare and execute one query. Returns the rows of a SELECT, an empty array otherwise.
 function runQuery(string $sql, array $params = []): array
 {
-    global $conn; // opened in db.php
+    global $conn;
     $stmt = $conn->prepare($sql);
     $stmt->execute($params);
     $result = $stmt->get_result();
     return $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
 }
-
-// ---------- lookup tables: arrays of objects, the key is the id ----------
 
 function getPriorities(): array
 {
@@ -25,7 +21,6 @@ function getPriorities(): array
 function getStatuses(): array
 {
     $items = [];
-    // in the order of the work: not completed, in progress, completed, freezed
     foreach (runQuery('SELECT idStatus, status FROM status ORDER BY FIELD(idStatus, 1, 4, 2, 3)') as $r) {
         $items[$r['idStatus']] = new Status($r['idStatus'], $r['status']);
     }
@@ -50,7 +45,6 @@ function getCategories(): array
     return $items;
 }
 
-// Only the tags used by at least one task
 function getTags(): array
 {
     $items = [];
@@ -60,9 +54,6 @@ function getTags(): array
     return $items;
 }
 
-// ---------- reading tasks ----------
-
-// SQL conditions on the table task (alias t) for the filters, and their values
 function filterConditions(array $f): array
 {
     $conditions = ['1 = 1'];
@@ -72,7 +63,7 @@ function filterConditions(array $f): array
     }
     if ($f['q'] !== '') {
         $conditions[] = "CONCAT_WS(' ', t.task_name, t.description, t.place_of_action) LIKE ?";
-        $params[] = '%' . addcslashes($f['q'], '\\%_') . '%'; // % and _ are ordinary characters here
+        $params[] = '%' . addcslashes($f['q'], '\\%_') . '%';
     }
     foreach (['status' => 't.idStatus', 'priority' => 't.idPriority', 'category' => 't.idCategory'] as $name => $column) {
         if ($f[$name]) {
@@ -95,11 +86,11 @@ function filterConditions(array $f): array
     return [implode(' AND ', $conditions), $params];
 }
 
-// Task objects for a condition, with their labels and tags. The key is the id.
 function selectTasks(string $where, array $params, string $orderBy = 't.idTask'): array
 {
     $rows = runQuery("SELECT t.idTask, t.task_name, t.description, t.place_of_action, t.deadline,
-            DATE(t.created_at) AS created, DATE(t.completed_at) AS completed, t.archived,
+            DATE(t.created_at) AS created, DATE(t.updated_at) AS updated,
+            DATE(t.completed_at) AS completed, t.archived,
             p.idPriority, p.label, p.isUrgent, p.importance,
             s.idStatus, s.status, y.idType, y.type, c.idCategory, c.category
         FROM task t
@@ -135,7 +126,8 @@ function selectTasks(string $where, array $params, string $orderBy = 't.idTask')
             $tags[$r['idTask']] ?? [],
             $r['created'],
             $r['completed'],
-            (bool) $r['archived']
+            (bool) $r['archived'],
+            $r['updated']
         );
     }
     return $tasks;
@@ -149,8 +141,6 @@ function getTask(int $idTask): ?Task
 function getTasks(array $filters, string $sort = 'deadline', string $dir = 'asc'): array
 {
     $dir = $dir === 'desc' ? 'DESC' : 'ASC';
-    // Column names cannot be parameters, so they come from this list only.
-    // Tasks without a deadline or a category are always last.
     $orderBy = match ($sort) {
         'name' => "t.task_name $dir",
         'priority' => "t.idPriority $dir",
@@ -162,10 +152,6 @@ function getTasks(array $filters, string $sort = 'deadline', string $dir = 'asc'
     return selectTasks($where, $params, "$orderBy, t.idTask");
 }
 
-// ---------- statistics ----------
-
-// Number of tasks per status, priority or category: [label => number].
-// LEFT JOIN keeps the labels without tasks, with 0.
 function countBy(string $what, array $filters): array
 {
     [$table, $id, $label, $orderBy] = match ($what) {
@@ -179,10 +165,13 @@ function countBy(string $what, array $filters): array
         LEFT JOIN task t ON t.$id = l.$id AND $where
         GROUP BY l.$id, l.$label
         ORDER BY $orderBy", $params);
-    return array_column($rows, 'total', 'label');
+    $counts = array_column($rows, 'total', 'label');
+    if ($what === 'category') {
+        $counts['no category'] = runQuery("SELECT COUNT(*) AS total FROM task t WHERE t.idCategory IS NULL AND $where", $params)[0]['total'];
+    }
+    return $counts;
 }
 
-// Created and completed tasks for each of the last six months
 function monthlyCounts(array $filters): array
 {
     $months = [];
@@ -203,20 +192,15 @@ function monthlyCounts(array $filters): array
     return array_values($months);
 }
 
-// ---------- changing tasks ----------
-
-// completed_at follows the status. MySQL runs SET from left to right, so
-// completed_at must come before idStatus: it still compares with the old status.
 const SET_STATUS = 'completed_at = CASE WHEN ? <> 2 THEN NULL WHEN idStatus <> 2 THEN NOW() ELSE completed_at END,
-    idStatus = ?'; // 2 = Status::COMPLETED
+    idStatus = ?';
 
-// Create (id 0) or change a task together with its tags. $v holds checked values.
 function saveTask(int $idTask, array $v): void
 {
     global $conn;
     $columns = [$v['name'], $v['description'], $v['place'], $v['deadline'], $v['priority'], $v['type'], $v['category']];
 
-    $conn->begin_transaction(); // the task and its tags are saved together or not at all
+    $conn->begin_transaction();
     try {
         if ($idTask === 0) {
             runQuery('INSERT INTO task (task_name, description, place_of_action, deadline, idPriority, idType, idCategory, idStatus, completed_at)
@@ -229,13 +213,11 @@ function saveTask(int $idTask, array $v): void
             runQuery('DELETE FROM task_tag WHERE idTask = ?', [$idTask]);
         }
         foreach ($v['tags'] as $tag) {
-            // Upper and lower case are equal for MySQL here: "Quick" finds "quick"
             $idTag = runQuery('SELECT idTag FROM tag WHERE tag = ?', [$tag])[0]['idTag'] ?? null;
             if ($idTag === null) {
                 runQuery('INSERT INTO tag (tag) VALUES (?)', [$tag]);
                 $idTag = $conn->insert_id;
             }
-            // IGNORE: the same tag written twice is saved once
             runQuery('INSERT IGNORE INTO task_tag (idTask, idTag) VALUES (?, ?)', [$idTask, $idTag]);
         }
         $conn->commit();
@@ -255,7 +237,6 @@ function setArchived(int $idTask, bool $archived): void
     runQuery('UPDATE task SET archived = ? WHERE idTask = ?', [(int) $archived, $idTask]);
 }
 
-// The rows of task_tag are deleted by ON DELETE CASCADE
 function deleteTask(int $idTask): void
 {
     runQuery('DELETE FROM task WHERE idTask = ?', [$idTask]);

@@ -1,18 +1,15 @@
 <?php
-// Receives every form that changes tasks: save, status, archive, restore, delete.
 require 'includes/init.php';
 
-// Text value of a form field, '' if absent or not a string
 function postText(string $name): string
 {
     return isset($_POST[$name]) && is_string($_POST[$name]) ? trim($_POST[$name]) : '';
 }
 
-// Read the task form. Returns [values, errors]; optional empty fields become null.
 function readTaskForm(): array
 {
     $v = [
-        'name' => preg_replace('/\s+/', ' ', postText('name')), // one line
+        'name' => preg_replace('/\s+/', ' ', postText('name')),
         'deadline' => postText('deadline') ?: null,
         'priority' => (int) postText('priority'),
         'type' => (int) postText('type'),
@@ -47,7 +44,6 @@ function readTaskForm(): array
 }
 
 $back = $_POST['back'] ?? 'tasks.php';
-// Only return to our own pages
 if (!is_string($back) || !preg_match('/^(index|tasks)\.php(\?[^\r\n]*)?$/', $back)) {
     $back = 'tasks.php';
 }
@@ -57,13 +53,11 @@ $action = postText('action');
 
 try {
     $task = $idTask ? getTask($idTask) : null;
-    // Id 0 is a new task: it can only be saved
     if ($idTask === null || (!$task && !($idTask === 0 && $action === 'save'))) {
         setFlash('This task was not found. Please choose it from the list.', 'error');
     } elseif ($action === 'save') {
         [$values, $errors] = readTaskForm();
         if ($errors) {
-            // Back to the form, with what was typed and the reasons
             $values['tags'] = implode(', ', $values['tags']);
             $_SESSION['rejected'] = ['idTask' => $idTask, 'values' => $values, 'errors' => $errors];
             $back = 'taskForm.php?code=' . codeFor($idTask);
@@ -84,7 +78,7 @@ try {
         setFlash('Nothing was changed: unknown action.', 'error');
     }
 } catch (mysqli_sql_exception $e) {
-    error_log($e->getMessage()); // details for the developer only
+    error_log($e->getMessage());
     setFlash('The database could not save this change. Please try again.', 'error');
 }
 header("Location: $back");

@@ -1,4 +1,3 @@
-// Draws the charts from the numbers prepared by PHP in statistics.php
 const data = JSON.parse(document.getElementById('chart-data').textContent);
 const TEAL = '#009090';
 const ORANGE = '#e65c00';
@@ -16,7 +15,6 @@ for (const [key, chart] of Object.entries(data.bars)) {
   new Chart(document.getElementById('chart-' + key), {
     type: 'bar',
     data: {
-      // 'urgent, important' takes two lines, so it fits on a phone
       labels: chart.labels.map(label => label.split(/(?<=,) /)),
       datasets: [{ label: 'Tasks', data: chart.values, backgroundColor: TEAL, borderRadius: 4, maxBarThickness: 22 }]
     },

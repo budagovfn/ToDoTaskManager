@@ -6,7 +6,6 @@
 
   <title>Task Summary</title>
   <style>
-    /* --- for mobile --- */
     @media (max-width: 640px) {
       body {
         padding: 10px;
@@ -23,7 +22,7 @@
       }
 
       thead {
-        display: none; /* hide the headers of the table */
+        display: none;
       }
 
       tr {
@@ -127,7 +126,7 @@
       cursor: pointer;
     }
     .delete-all-btn:hover {
-      background-color: #e65c00; /* little bit darker */
+      background-color: #e65c00;
     }
 
     footer {
@@ -159,7 +158,6 @@
   </tr>
   </thead>
   <tbody id="taskTableBody">
-  <!-- all strings will be included dinamically -->
   </tbody>
 </table>
 
@@ -167,7 +165,6 @@
 <button onclick="window.location.href='index.html'">enter new task</button>
 
 <script>
-  // JSON from the previous webpage, it is the same
   let priorities = [
     {priorityID:1, priority:"urgent, important"},
     {priorityID:2, priority:"not urgent, important"},
@@ -194,7 +191,6 @@
     {categoryID:5, category:"miscellanea"}
   ];
 
-  // list for all tasks
   let taskList = [];
 
   function readAllTasks() {
@@ -208,65 +204,56 @@
     return taskList;
   }
 
-  // delete task by id
   function deleteTask(id) {
-    // delete the task by id
     let allTasks = readAllTasks();
     let index = allTasks.findIndex(task => task.idTask === id);
     if (index !== -1) {
       allTasks.splice(index, 1);
       localStorage.setItem("TASKS", JSON.stringify(allTasks));
       renderTasks();
-      return 1; // succesfully deleted
+      return 1;
     }
-    return 0; // if failure
+    return 0;
   }
 
-  // function for completing the task
   function completeTask(id) {
     let tasks = readAllTasks();
     let task = tasks.find(t => t.idTask === id);
     if (task) {
-      task.statusID = 2; // swiths the status, 2 for completed
+      task.statusID = 2;
       localStorage.setItem("TASKS", JSON.stringify(tasks));
     }
     renderTasks();
   }
 
-  // and one more for freezed...
   function freezeTask(id) {
     let tasks = readAllTasks();
     let task = tasks.find(t => t.idTask === id);
     if (task) {
-      task.statusID = 3; // swiths the status, 3 for freezed
+      task.statusID = 3;
       localStorage.setItem("TASKS", JSON.stringify(tasks));
     }
     renderTasks();
   }
 
-  // delete all completed tasks (from previous page)
   function deleteAllCompletedTasks() {
-    // if user wishes to delete only completed tasks so that the rest are still present
     let tasks = readAllTasks();
 
-    // filtering the tasks so that only not completed are rest
     let remainingTasks = tasks.filter(task => task.statusID !== 2);
 
     localStorage.setItem("TASKS", JSON.stringify(remainingTasks));
 
     console.log("All completed tasks dropped.");
-    renderTasks(); // to refresh the page
+    renderTasks();
     location.reload();
     return remainingTasks;
   }
 
-  // function for generating the rows of the table
   function renderTasks() {
     let tbody = document.getElementById("taskTableBody");
     tbody.innerHTML = "";
 
     taskList.forEach(task => {
-      // finding values by id
       let priorityObj = priorities.find(p => p.priorityID == task.priority);
       let typeObj = types.find(t => t.typeID == task.type);
       let categoryObj = categories.find(c => c.categoryID == task.category);
@@ -289,12 +276,11 @@
                 <button onclick="freezeTask(${task.idTask});">Freeze</button>
     </td>
           </tr>
-        `; // using template literals as was in lecture
+        `;
       tbody.insertAdjacentHTML("beforeend", rowHTML);
     });
   }
 
-  // wait for document to completely load
   document.onreadystatechange = function() {
     if (document.readyState === "complete") {
       readAllTasks();

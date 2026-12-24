@@ -1,4 +1,3 @@
-<?php /* Filter fields shared by tasks.php and statistics.php. Expects $filters. */ ?>
 <?php foreach (['status' => getStatuses(), 'priority' => getPriorities(), 'category' => getCategories()] as $name => $items): ?>
   <div class="field">
     <label for="<?= $name ?>"><?= ucfirst($name) ?></label>
