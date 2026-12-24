@@ -13,7 +13,8 @@ INSERT INTO priority (idPriority, label, isUrgent, importance) VALUES
 INSERT INTO status (idStatus, status) VALUES
   (1, 'not completed'),
   (2, 'completed'),
-  (3, 'freezed');
+  (3, 'freezed'),
+  (4, 'in progress');
 
 INSERT INTO type (idType, type) VALUES
   (1, 'fixed'),

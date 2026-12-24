@@ -61,6 +61,8 @@ CREATE TABLE task (
   deadline         DATE          NULL,
   created_at       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  completed_at     DATETIME      NULL,          -- set when the status becomes 'completed'
+  archived         TINYINT(1)    NOT NULL DEFAULT 0,
   idPriority       INT           NOT NULL,
   idStatus         INT           NOT NULL,
   idType           INT           NOT NULL,
