@@ -1,7 +1,7 @@
 # Task Manager: technical report
 
 Author: Farhad Nizami Budagov
-Public URL: _to be added after deployment_
+Public URL: https://budagovfn.alwaysdata.net/taskmanager/
 
 **Technical choices.** The application is written in plain PHP 8 with MySQL, without any framework. MySQLi is used for database access, Chart.js for the charts, and HTML5 with CSS Grid and Flexbox for a responsive layout. JavaScript only adds comfort (automatic status saving, delete confirmation, charts).
 
